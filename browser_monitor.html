@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Browser & System Info</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background-color: #1e1e1e; color: #d4d4d4; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 600px; }
+        .panel { background-color: #252526; border: 1px solid #3c3c3c; border-radius: 8px; padding: 20px; }
+        h2 { margin-top: 0; color: #569cd6; border-bottom: 1px solid #3c3c3c; padding-bottom: 10px; }
+        p { font-size: 1.1em; margin: 10px 0; }
+        span { color: #4ec9b0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="panel">
+        <h2>Hardware Info</h2>
+        <p>CPU Cores: <span id="cpu-cores"></span></p>
+        <p>Device Memory: <span id="device-memory"></span></p>
+    </div>
+    <div class="panel">
+        <h2>Browser Info</h2>
+        <p>Online Status: <span id="online-status"></span></p>
+        <p>Connection Type: <span id="connection-type"></span></p>
+    </div>
+    <div class="panel" style="grid-column: span 2;">
+        <h2>Current Page Memory</h2>
+        <p>Used Heap: <span id="used-heap"></span> MB</p>
+        <p>Total Heap: <span id="total-heap"></span> MB</p>
+        <small>(Note: This is memory used by this tab only, not the whole system)</small>
+    </div>
+</div>
+
+<script>
+    function updateDisplay() {
+        // --- Hardware Info (Estimates) ---
+        // navigator.hardwareConcurrency is a reliable way to get logical processor count
+        document.getElementById('cpu-cores').textContent = navigator.hardwareConcurrency || 'N/A';
+        // navigator.deviceMemory is an estimate and may not be available
+        document.getElementById('device-memory').textContent = navigator.deviceMemory ? `${navigator.deviceMemory} GB (approx.)` : 'N/A';
+
+        // --- Browser & Network Info ---
+        document.getElementById('online-status').textContent = navigator.onLine ? 'Online' : 'Offline';
+        // The navigator.connection API provides details about the network
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        document.getElementById('connection-type').textContent = connection ? connection.effectiveType : 'N/A';
+
+        // --- Page Memory (Chrome-specific, but widely supported) ---
+        // This is not a standard feature, but works in many browsers.
+        if (performance.memory) {
+            const usedMB = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(2);
+            const totalMB = (performance.memory.totalJSHeapSize / 1024 / 1024).toFixed(2);
+            document.getElementById('used-heap').textContent = usedMB;
+            document.getElementById('total-heap').textContent = totalMB;
+        } else {
+            document.getElementById('used-heap').textContent = 'N/A';
+            document.getElementById('total-heap').textContent = 'N/A';
+        }
+    }
+
+    // Update the display every 2 seconds
+    setInterval(updateDisplay, 2000);
+    // Initial call to populate the fields immediately
+    updateDisplay();
+</script>
+
+</body>
+</html>
